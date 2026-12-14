@@ -1,0 +1,92 @@
+
+name: First Workflow
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  lint-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+     
+
+  test-job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: run test cases
+        run: npm run test
+
+  Build-job:
+    needs: [lint-job,test-job]
+    runs-on: ubuntu-latest
+
+    env:
+      VERCEL_ORG_ID: "${{secrets.VERCEL_ORG_ID}}"
+      VERCEL_PROJECT_ID: "${{secrets.VERCEL_PROJECT_ID}}"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build React app
+        run: npm run build
+
+      - name: create artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: react-build
+          path: dist/
+          retention-days: 7
+
+      - name: "Install vercel cli" 
+        run: npm install --global vercel 
+
+      - name: deployment on vercel
+        run: vercel  deploy dist --prod --yes --token="${{secrets.VERCEL_TOKEN}}"
+
+
+  
+
+    
+     
+       

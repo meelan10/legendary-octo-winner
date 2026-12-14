@@ -1,0 +1,6 @@
+services:
+   react-img-1:
+      build: .
+      ports:
+       - 7373:5173
+ 
